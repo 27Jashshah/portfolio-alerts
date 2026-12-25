@@ -1,0 +1,13 @@
+{
+  "move_pct": 10,
+  "step_pct": 5,
+  "confirm_bars": 2,
+  "outbox_max_age_hours": 3,
+  "outbox_max_per_run": 8,
+  "holdings_stale_days": 4,
+  "feed_fail_runs": 30,
+  "link_template": "https://finance.yahoo.com/quote/{symbol}",
+  "pat_created": "",
+  "pat_lifetime_days": 90,
+  "pat_warn_days": 7
+}

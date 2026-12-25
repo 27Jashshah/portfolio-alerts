@@ -1,0 +1,39 @@
+# Portfolio alerts. Triggered by cron-job.org through workflow_dispatch, the same way
+# as LMAM and R2F (GitHub's own schedule: cron cannot go below 5 minutes and skips runs).
+#
+# cron-job.org job:  POST https://api.github.com/repos/<you>/<repo>/actions/workflows/alerts.yml/dispatches
+#                    body {"ref":"main"}        (see README for headers and schedules)
+name: alerts
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = normal run, dry-run = print only, selftest = test every connection'
+        type: choice
+        options: [check, dry-run, selftest]
+        default: check
+
+# One run at a time. A trigger that arrives while a run is going waits for it.
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run
+        env:
+          PUSHOVER_APP_TOKEN: ${{ secrets.PUSHOVER_APP_TOKEN }}
+          PUSHOVER_USER_KEY: ${{ secrets.PUSHOVER_USER_KEY }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DB_ID: ${{ secrets.NOTION_DB_ID }}
+          NOTION_DATA_SOURCE_ID: ${{ secrets.NOTION_DATA_SOURCE_ID }}
+          LOG_DETAIL: ${{ vars.LOG_DETAIL }}
+        run: python3 alerts.py --mode "${{ inputs.mode || 'check' }}"
